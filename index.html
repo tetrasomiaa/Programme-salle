@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Booty d'Enfer — Programme Complet</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream:#FAF6F1;--sand:#F0E8DC;--terracotta:#C4785A;--terracotta-light:#E8A98A;
+    --terracotta-dark:#9E5A3C;--sage:#7A9E8E;--dark:#2C2420;--mid:#6B5247;
+    --light-text:#A89080;--white:#FFFFFF;--gold:#C9A96E;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--cream);font-family:'DM Sans',sans-serif;color:var(--dark);min-height:100vh;}
+  header{background:var(--dark);padding:18px 36px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;border-bottom:2px solid var(--terracotta);}
+  .logo{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--cream);}
+  .logo span{color:var(--terracotta-light);font-style:italic;}
+  .header-stats{display:flex;gap:24px;}
+  .stat-badge{text-align:center;}
+  .stat-badge .value{font-family:'Playfair Display',serif;font-size:1rem;color:var(--gold);}
+  .stat-badge .label{font-size:0.6rem;color:var(--light-text);text-transform:uppercase;letter-spacing:.1em;}
+  .phase-nav{display:flex;background:var(--sand);border-bottom:1px solid #E0D5C8;overflow-x:auto;}
+  .phase-btn{flex:1;padding:13px 14px;border:none;background:transparent;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.76rem;font-weight:500;text-transform:uppercase;letter-spacing:.1em;color:var(--mid);border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap;}
+  .phase-btn.active{color:var(--terracotta);border-bottom-color:var(--terracotta);background:rgba(196,120,90,.06);}
+  .phase-btn:hover:not(.active){color:var(--dark);background:rgba(0,0,0,.03);}
+  .main{display:grid;grid-template-columns:1fr 420px;min-height:calc(100vh - 102px);}
+  .calendar-section{padding:26px;border-right:1px solid #E0D5C8;}
+  .calendar-header{margin-bottom:22px;}
+  .calendar-header h2{font-family:'Playfair Display',serif;font-size:1.25rem;color:var(--dark);margin-bottom:3px;}
+  .calendar-header p{font-size:.76rem;color:var(--light-text);}
+  .week-label{font-size:.66rem;font-weight:500;text-transform:uppercase;letter-spacing:.12em;color:var(--mid);margin-bottom:6px;margin-top:16px;padding-left:7px;border-left:3px solid var(--terracotta);}
+  .week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:2px;}
+  .day-card{background:var(--white);border:1.5px solid #EAE2D8;border-radius:8px;padding:7px 3px;cursor:pointer;transition:all .18s;text-align:center;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative;}
+  .day-card:hover{border-color:var(--terracotta);transform:translateY(-2px);box-shadow:0 4px 12px rgba(196,120,90,.15);}
+  .day-card.active{background:var(--terracotta);border-color:var(--terracotta);color:white;box-shadow:0 5px 16px rgba(196,120,90,.28);transform:translateY(-2px);}
+  .day-card.rest{background:var(--sand);border-color:#DDD5C8;}
+  .day-card.rest.active{background:var(--sage);border-color:var(--sage);}
+  .day-num{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;line-height:1;}
+  .day-name{font-size:.56rem;text-transform:uppercase;letter-spacing:.06em;opacity:.7;}
+  .day-type{font-size:.5rem;font-weight:500;text-transform:uppercase;padding:1px 4px;border-radius:3px;background:rgba(0,0,0,.05);}
+  .day-card.active .day-type{background:rgba(255,255,255,.2);}
+  .done-badge{position:absolute;top:3px;right:3px;width:13px;height:13px;border-radius:50%;background:#4CAF50;display:flex;align-items:center;justify-content:center;font-size:.5rem;color:white;font-weight:700;}
+  .detail-panel{background:var(--white);display:flex;flex-direction:column;position:sticky;top:102px;height:calc(100vh - 102px);overflow-y:auto;}
+  .panel-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;color:var(--light-text);padding:40px;text-align:center;}
+  .panel-placeholder .big-icon{font-size:2.4rem;opacity:.4;}
+  .panel-placeholder p{font-size:.8rem;line-height:1.6;}
+  .day-detail{padding:22px 18px;}
+  .day-detail-header{margin-bottom:18px;padding-bottom:13px;border-bottom:1px solid var(--sand);}
+  .day-detail-header .day-label{font-size:.66rem;text-transform:uppercase;letter-spacing:.12em;color:var(--terracotta);font-weight:500;margin-bottom:3px;}
+  .day-detail-header h3{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--dark);}
+  .calorie-bar{margin-top:7px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:.7rem;color:var(--mid);}
+  .calorie-pill{background:var(--sand);padding:2px 7px;border-radius:20px;font-weight:500;color:var(--terracotta-dark);font-size:.66rem;}
+  .progress-bar-wrap{margin-top:8px;}
+  .progress-label{font-size:.63rem;color:var(--light-text);margin-bottom:3px;}
+  .progress-bar-bg{background:var(--sand);border-radius:10px;height:5px;overflow:hidden;}
+  .progress-bar-fill{background:linear-gradient(90deg,var(--terracotta),var(--gold));height:100%;border-radius:10px;transition:width .4s ease;}
+  .section-block{margin-bottom:16px;border:1.5px solid #EAE2D8;border-radius:10px;overflow:hidden;}
+  .section-toggle{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;cursor:pointer;transition:background .15s;user-select:none;}
+  .section-toggle:hover{background:rgba(0,0,0,.02);}
+  .section-toggle.workout-toggle{background:linear-gradient(135deg,#C4785A10,#C4785A05);border-bottom:2px solid var(--terracotta);}
+  .section-toggle.meal-toggle{background:linear-gradient(135deg,#7A9E8E10,#7A9E8E05);border-bottom:2px solid var(--sage);}
+  .toggle-left{display:flex;align-items:center;gap:9px;}
+  .toggle-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.9rem;}
+  .workout-icon{background:var(--terracotta);}
+  .meal-icon{background:var(--sage);}
+  .toggle-title{font-weight:500;font-size:.8rem;color:var(--dark);}
+  .toggle-sub{font-size:.66rem;color:var(--light-text);}
+  .toggle-arrow{font-size:.72rem;color:var(--mid);transition:transform .2s;}
+  .toggle-arrow.open{transform:rotate(180deg);}
+  .section-content{display:none;padding:13px;}
+  .section-content.open{display:block;}
+  .complete-all-btn{display:inline-flex;align-items:center;gap:5px;background:none;border:1.5px solid var(--sage);color:var(--sage);padding:3px 9px;border-radius:20px;font-size:.65rem;font-weight:500;cursor:pointer;transition:all .15s;margin-bottom:8px;}
+  .complete-all-btn:hover{background:var(--sage);color:white;}
+  .exercise-row{display:grid;grid-template-columns:22px 1fr auto auto;gap:6px;align-items:center;padding:8px 9px;border-radius:7px;margin-bottom:3px;background:var(--cream);font-size:.74rem;transition:all .15s;cursor:pointer;}
+  .exercise-row:hover{background:var(--sand);}
+  .exercise-row.done{background:#F0FAF5;}
+  .exercise-row.done .exercise-name{text-decoration:line-through;color:var(--light-text);}
+  .ex-check{width:20px;height:20px;border-radius:50%;border:2px solid #DDD5C8;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;background:white;}
+  .ex-check.checked{background:#4CAF50;border-color:#4CAF50;}
+  .ex-check.checked::after{content:'✓';color:white;font-size:.62rem;font-weight:700;}
+  .exercise-name{font-weight:500;color:var(--dark);}
+  .exercise-detail{font-size:.66rem;color:var(--light-text);}
+  .ex-note{font-size:.63rem;color:var(--terracotta);}
+  .ex-badge{background:var(--terracotta);color:white;padding:2px 6px;border-radius:4px;font-size:.6rem;font-weight:500;white-space:nowrap;}
+  .ex-badge.sage{background:var(--sage);}
+  .biset-label{font-size:.57rem;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);font-weight:600;padding:3px 7px;background:rgba(201,169,110,.1);border-radius:4px;border-left:2px solid var(--gold);margin:5px 0 2px;}
+  .rest-day-content{padding:13px;text-align:center;color:var(--light-text);font-size:.78rem;line-height:1.7;}
+  .rest-icon{font-size:1.7rem;margin-bottom:5px;}
+  .meal-block{margin-bottom:9px;border-radius:8px;overflow:hidden;border:1px solid #EAE2D8;}
+  .meal-header{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--cream);cursor:pointer;}
+  .meal-header:hover{background:var(--sand);}
+  .meal-name-row{display:flex;align-items:center;gap:6px;}
+  .meal-emoji{font-size:.95rem;}
+  .meal-title{font-weight:500;font-size:.78rem;color:var(--dark);}
+  .meal-kcal{font-size:.66rem;color:var(--terracotta);font-weight:500;}
+  .meal-detail-content{display:none;padding:10px;background:var(--white);border-top:1px solid #EAE2D8;}
+  .meal-detail-content.open{display:block;}
+  .ingredients-list{font-size:.74rem;color:var(--mid);line-height:1.8;margin-bottom:7px;}
+  .macro-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;}
+  .macro-pill{padding:2px 7px;border-radius:20px;font-size:.62rem;font-weight:500;}
+  .macro-p{background:#FFE8E0;color:#B85A3A;}
+  .macro-g{background:#E0F0E8;color:#3A7A5A;}
+  .macro-l{background:#FFF4E0;color:#9A7A20;}
+  .macro-k{background:var(--sand);color:var(--mid);}
+  .daily-totals{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:9px;padding:9px;background:var(--sand);border-radius:8px;}
+  .total-item{text-align:center;}
+  .total-val{font-family:'Playfair Display',serif;font-size:.9rem;color:var(--dark);}
+  .total-label{font-size:.57rem;text-transform:uppercase;letter-spacing:.07em;color:var(--light-text);}
+  .detail-panel::-webkit-scrollbar{width:3px;}
+  .detail-panel::-webkit-scrollbar-thumb{background:#DDD5C8;border-radius:2px;}
+  .phase-tag{display:inline-block;padding:1px 6px;border-radius:3px;font-size:.58rem;font-weight:600;text-transform:uppercase;margin-left:4px;}
+  .p1{background:#F5E6DE;color:var(--terracotta-dark);}
+  .p2{background:#E6EFF0;color:#3A6A6A;}
+  .p3{background:#F5F0E0;color:#7A6020;}
+  .fade-in{animation:fadeIn .2s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+  @media(max-width:900px){.main{grid-template-columns:1fr;}.calendar-section{padding:16px;border-right:none;border-bottom:1px solid #E0D5C8;}.detail-panel{position:static;height:auto;}.week-grid{grid-template-columns:repeat(4,1fr);}header{padding:12px 16px;}}
+  @media(max-width:480px){.week-grid{grid-template-columns:repeat(3,1fr);}.header-stats{display:none;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Booty <span>d'enfer</span></div>
+  <div class="header-stats">
+    <div class="stat-badge"><div class="value">3 phases</div><div class="label">Programme</div></div>
+    <div class="stat-badge"><div class="value">4 séances/sem</div><div class="label">Fréquence</div></div>
+    <div class="stat-badge"><div class="value">~1 600 kcal</div><div class="label">Objectif</div></div>
+  </div>
+</header>
+
+<div class="phase-nav">
+  <button class="phase-btn active" onclick="switchPhase(1)">Phase 1 — Fondations</button>
+  <button class="phase-btn" onclick="switchPhase(2)">Phase 2 — Progression</button>
+  <button class="phase-btn" onclick="switchPhase(3)">Phase 3 — Intensité</button>
+</div>
+
+<div class="main">
+  <div class="calendar-section" id="calendarSection"></div>
+  <div class="detail-panel" id="detailPanel">
+    <div class="panel-placeholder"><div class="big-icon">🌿</div><p>Sélectionne un jour dans le calendrier pour voir ta séance et tes repas.</p></div>
+  </div>
+</div>
+
+<script>
+// ── STORAGE ──────────────────────────────────────
+function saveData(key,val){try{localStorage.setItem(key,JSON.stringify(val));}catch(e){}}
+function loadData(key,def){try{const v=localStorage.getItem(key);return v?JSON.parse(v):def;}catch(e){return def;}}
+let checkedExercises=loadData('bde_checked',{});
+function getExKey(phase,dayNum,idx){return`p${phase}_d${dayNum}_${idx}`;}
+
+// ── WORKOUTS ──────────────────────────────────────
+const workouts={
+  booty1_p1:{name:"Booty 1",exercises:[
+    {name:"Hip Trust",detail:"haltère + bande résistance",sets:4,reps:"10–12",tempo:"1-2-2-0"},
+    {name:"Sumo Squat Large",detail:"haltère",sets:4,reps:"10–15",note:"Pause 2s en bas, remontée explosive"},
+    {name:"Fentes Marchées",detail:"haltères",sets:4,reps:"20–24",note:"Fentes alternées si espace réduit"},
+    {type:"biset"},{name:"Kick Back",detail:"poulie",sets:3,reps:"12"},
+    {name:"Crunch",detail:"poulie",sets:3,reps:"12–20"},
+  ]},
+  upper1_p1:{name:"Upper Body 1",exercises:[
+    {type:"biset"},{name:"Rowing",detail:"barre libre supination",sets:4,reps:"10–12"},
+    {name:"Abaissements d'épaules",sets:4,reps:"6–8"},
+    {name:"Tirage Vertical",detail:"pronation",sets:3,reps:"10–12",note:"Poulie sur genoux si indispo"},
+    {name:"Tirage Horizontal Unilatéral",sets:3,reps:"10–12"},
+    {type:"biset"},{name:"Tirage Bûcheron",detail:"haltère sur banc",sets:4,reps:"10–12"},
+    {name:"Biceps Curl Alternés",detail:"haltères debout",sets:4,reps:"10–15"},
+    {type:"biset"},{name:"Gainage Latéral",sets:3,reps:"30s/côté"},
+    {name:"Gainage Militaire Dynamique",sets:3,reps:"max",note:"Option: planche coudes au sol"},
+  ]},
+  booty2_p1:{name:"Booty 2",exercises:[
+    {type:"biset"},{name:"Box Squat",detail:"haltères sur épaules",sets:4,reps:"12–15"},
+    {name:"Step Up",detail:"sur box, haltères",sets:4,reps:"8–12",tempo:"2-0-2-0"},
+    {name:"Hip Trust Unilatéral",detail:"kettlebell/haltère",sets:4,reps:"10–12"},
+    {type:"biset"},{name:"Deadlift Roumain",detail:"haltères",sets:4,reps:"12"},
+    {name:"Leg Curl Inversé",detail:"swiss ball",sets:4,reps:"10–15"},
+    {type:"biset"},{name:"Pull Through",detail:"poulie",sets:4,reps:"12"},
+    {name:"Gainage Planche",detail:"coudes swiss ball",sets:4,reps:"30–45s"},
+  ]},
+  upper2_p1:{name:"Upper Body 2",exercises:[
+    {type:"biset"},{name:"Initiation Pompes",detail:"reps négatives lentes",sets:4,reps:"10 ou max"},
+    {name:"Gainage Superman",sets:4,reps:"30s"},{name:"Développé Couché",detail:"haltères",sets:4,reps:"10"},
+    {type:"biset"},{name:"Élévations Latérales",detail:"haltères",sets:4,reps:"12–15"},
+    {name:"Extensions Triceps Overhead",detail:"haltère",sets:4,reps:"10–12"},
+    {type:"biset"},{name:"Face Pull",detail:"corde poulie",sets:4,reps:"12–15",tempo:"1-2-2-0"},
+    {name:"Extensions Triceps",detail:"corde poulie",sets:4,reps:"10–12"},
+    {name:"Hallow Hold",sets:3,reps:"max"},
+  ]},
+  booty1_p2:{name:"Booty 1",exercises:[
+    {name:"Hip Trust",detail:"barre libre, pause 2s en haut",sets:4,reps:"10"},
+    {name:"Deadlift Roumain",detail:"barre libre",sets:4,reps:"10–12"},
+    {name:"Squat Bulgares",detail:"haltères",sets:4,reps:"10–12"},
+    {type:"biset"},{name:"Leg Press Unilatéral",detail:"penché sur le côté",sets:3,reps:"10"},
+    {name:"Leg Press Sumo",detail:"léger",sets:3,reps:"15–20"},
+    {name:"Machine à Abductions",detail:"charge dégressive",sets:"1–3",reps:"max"},
+  ]},
+  upper1_p2:{name:"Upper Body 1",exercises:[
+    {name:"Tractions Assistées",detail:"élastique medium/forte",sets:"3–4",reps:"max (viser 6–8)"},
+    {name:"Australian Row",detail:"smith machine ou barre libre",sets:4,reps:"10 ou max"},
+    {name:"Tirage Vertical Unilatéral",detail:"sur genoux poulie",sets:4,reps:"10–12"},
+    {type:"biset"},{name:"Pull Over",detail:"haltère sur banc",sets:4,reps:"10–12"},
+    {name:"Biceps Curl Marteau Alternés",detail:"haltères",sets:4,reps:"10–15"},
+    {type:"biset"},{name:"Pull Over",detail:"poulie",sets:3,reps:"10–12"},
+    {name:"Crunch",detail:"poulie",sets:3,reps:"12–20"},
+  ]},
+  booty2_p2:{name:"Booty 2",exercises:[
+    {type:"biset"},{name:"Box Squat",detail:"barre libre",sets:4,reps:"10–12"},
+    {name:"Step Up",detail:"sur box haltères",sets:4,reps:"8–12",tempo:"1-0-3-0"},
+    {name:"Deadlift Roumain Unilatéral",detail:"kettlebell",sets:4,reps:"10–12"},
+    {name:"Hip Trust Unilatéral",detail:"kettlebell/haltère",sets:4,reps:"10–12"},
+    {type:"biset"},{name:"Hip Trust",detail:"bande résistance, sans poids",sets:4,reps:"max"},
+  ]},
+  upper2_p2:{name:"Upper Body 2",exercises:[
+    {type:"biset"},{name:"Pompes",detail:"pieds puis genoux à l'échec",sets:4,reps:"10 ou max"},
+    {name:"Gainage Superman Dynamique",sets:4,reps:"10"},
+    {name:"Développé Épaules Debout Unilatéral",detail:"haltère",sets:4,reps:"10–12"},
+    {type:"biset"},{name:"Élévations Latérales Unilatéral",detail:"main opposée isométrie",sets:4,reps:"10–12"},
+    {name:"Élévations Frontales",detail:"disque",sets:4,reps:"12–15"},
+    {type:"biset"},{name:"Écarté Unilatéral",detail:"poulie",sets:3,reps:"12–15"},
+    {name:"Extensions Triceps Overhead",detail:"poulie basse",sets:3,reps:"12–15"},
+    {name:"Relevés de Genoux",detail:"swiss ball",sets:"3–4",reps:"10–15"},
+  ]},
+  booty1_p3:{name:"Booty 1",exercises:[
+    {name:"Hip Trust",detail:"barre libre",sets:4,reps:"8–10",tempo:"3-2-2-0"},
+    {name:"Sumo Deadlift",detail:"barre libre",sets:4,reps:"8–12"},
+    {name:"Squat Bulgares",detail:"barre libre",sets:"3–4",reps:"10–12"},
+    {name:"Pistol Squat",detail:"surélevé sur box",sets:3,reps:"max",note:"Variante: Goblet squat + bande (pause 2s)"},
+    {name:"Fentes Marchées",detail:"haltères",sets:"1–2",reps:"100 total",note:"Finir au poids du corps si échec"},
+  ]},
+  upper1_p3:{name:"Upper Body 1",exercises:[
+    {name:"Tractions",detail:"poids du corps / avec élastique",sets:"1–2",reps:"max"},
+    {name:"Initiation Tractions",detail:"reps négatives lentes",sets:"3–4",reps:"max (viser 4–6)"},
+    {name:"Tirage Horizontal Unilatéral",detail:"poulie haute prise neutre",sets:4,reps:"10"},
+    {type:"biset"},{name:"Rowing",detail:"haltères ventre sur banc incliné",sets:4,reps:"10–12"},
+    {name:"Biceps Curl",detail:"haltères dos sur banc incliné",sets:4,reps:"10–12"},
+    {name:"Australian Row TRX",detail:"prise supination",sets:4,reps:"max",note:"Variante: utiliser une barre"},
+    {name:"Gainage Planche Mains TRX",sets:4,reps:"30s ou max",note:"Sans TRX: gainage mains au sol"},
+  ]},
+  booty2_p3:{name:"Booty 2",exercises:[
+    {name:"Sumo Squat",detail:"barre libre",sets:4,reps:"8–10",note:"Option: pause 2s en bas"},
+    {name:"Hip Trust Unilatéral",detail:"barre libre",sets:4,reps:"8–10"},
+    {name:"Deadlift Roumain Unilatéral",detail:"haltères",sets:4,reps:"10"},
+    {name:"Hip Trust",detail:"barre libre + bande résistance",sets:4,reps:"20",note:"Variante: kick back poulie"},
+    {name:"Palov Press",detail:"élastique",sets:3,reps:"12–15/côté"},
+  ]},
+  upper2_p3:{name:"Upper Body 2",exercises:[
+    {name:"Développé Couché",detail:"barre libre",sets:4,reps:"8–10"},
+    {name:"Développé Épaules Debout",detail:"barre libre",sets:3,reps:"10–12"},
+    {type:"biset"},{name:"Oiseau",detail:"haltères",sets:4,reps:"12"},
+    {name:"Extensions Triceps Overhead Unilatéral",detail:"haltère",sets:4,reps:"10–12"},
+    {type:"biset"},{name:"Face Pull",detail:"corde poulie",sets:3,reps:"12",tempo:"1-2-3-0"},
+    {name:"Extensions Triceps Unilatéral",detail:"poulie",sets:3,reps:"10–12"},
+    {type:"biset"},{name:"Pompes",detail:"pieds puis genoux à l'échec",sets:3,reps:"max"},
+    {name:"Hallow Hold",detail:"ou roulette abdos",sets:3,reps:"max"},
+  ]},
+};
+
+// ── MEAL PLAN 28 jours ────────────────────────────
+const M=[ // breakfast, lunch, dinner
+  [{name:"Porridge protéiné fruits rouges",emoji:"🥣",kcal:360,ingredients:"50g flocons d'avoine · 1 c.s graines chia · 150ml lait végétal · 350ml eau · 15g protéine végétale · 50g fruits rouges · 1 c.s purée amande · 5g pépites choco",macros:{p:"25g",g:"46g",l:"7g"}},
+   {name:"Salade César poulet",emoji:"🥗",kcal:490,ingredients:"Poulet grillé (150g) · romaine · croûtons pain complet · parmesan (20g) · sauce césar légère (yaourt, citron, ail, moutarde) · tomates cerises",macros:{p:"42g",g:"28g",l:"18g"}},
+   {name:"Saumon + brocolis vapeur",emoji:"🐟",kcal:450,ingredients:"Pavé saumon (160g) · brocolis vapeur (200g) · riz basmati (70g cru) · citron · aneth · huile d'olive",macros:{p:"40g",g:"42g",l:"14g"}}],
+  [{name:"Overnight porridge cacao-banane",emoji:"🍫",kcal:370,ingredients:"50g flocons avoine · chia · ½ banane écrasée · lait végétal · cacao · 15g protéine choco — topping: banane · purée cacahuète · gruées cacao",macros:{p:"24g",g:"48g",l:"8g"}},
+   {name:"Bowl saumon (riz vinaigré, avocat, concombre)",emoji:"🍣",kcal:520,ingredients:"Saumon frais (140g) · riz japonais vinaigré (150g cuit) · ½ avocat · concombre · sésame · sauce soja · gingembre frais",macros:{p:"36g",g:"55g",l:"14g"}},
+   {name:"Poulet rôti + carottes",emoji:"🍗",kcal:440,ingredients:"Cuisse poulet (200g) · carottes rôties (200g) · grenailles (150g) · ail · herbes de Provence · huile d'olive",macros:{p:"38g",g:"40g",l:"12g"}}],
+  [{name:"Acaï Bowl protéiné",emoji:"🍇",kcal:380,ingredients:"2 bananes congelées · 80g fruits rouges · 1 bloc acaï · 25g protéine végétale · 50ml lait végétal — topping: banane · purée amande · chanvre",macros:{p:"26g",g:"52g",l:"8g"}},
+   {name:"Pâtes pesto burrata",emoji:"🍝",kcal:530,ingredients:"Pâtes complètes (90g) · pesto basilic maison (30g) · ½ burrata · tomates cerises (80g)",macros:{p:"22g",g:"58g",l:"20g"}},
+   {name:"Poulet sauce champignons",emoji:"🍄",kcal:460,ingredients:"Blanc poulet (160g) · champignons (200g) · crème légère (100ml) · oignon · ail · thym · riz complet (70g cru)",macros:{p:"42g",g:"42g",l:"12g"}}],
+  [{name:"Pancakes protéinés sauce choco",emoji:"🥞",kcal:390,ingredients:"50g farine épeautre · 30g farine sarrasin · 20g protéine végétale · 250ml lait végétal · ½ banane · vinaigre cidre — sauce: cacao · sirop érable",macros:{p:"26g",g:"52g",l:"8g"}},
+   {name:"Quiche poireaux lardons",emoji:"🥧",kcal:480,ingredients:"Pâte brisée (60g) · poireaux (150g) · lardons fumés (50g) · 2 œufs · crème légère (80ml) · gruyère (25g)",macros:{p:"26g",g:"36g",l:"24g"}},
+   {name:"Nouilles sautées poulet & légumes",emoji:"🍜",kcal:490,ingredients:"Blanc poulet (140g) · nouilles soba (80g) · poivrons · oignon · germes soja · sauce soja · gingembre · ail · sésame",macros:{p:"38g",g:"52g",l:"8g"}}],
+  [{name:"Pudding de chia fruits rouges",emoji:"🫐",kcal:330,ingredients:"¼ cup graines chia · 1 cup lait de coco · 3 c.s sirop érable · vanille — topping: 50g fruits rouges · noix de coco",macros:{p:"10g",g:"40g",l:"14g"}},
+   {name:"Salade œufs mollets lardons",emoji:"🥚",kcal:440,ingredients:"2 œufs mollets · mâche (60g) · lardons grillés (40g) · tomates cerises · croûtons · vinaigrette moutarde-miel",macros:{p:"26g",g:"24g",l:"22g"}},
+   {name:"Risotto champignons",emoji:"🫘",kcal:510,ingredients:"Riz arborio (90g) · champignons variés (200g) · bouillon légumes · oignon · ail · parmesan (25g) · huile d'olive · vin blanc",macros:{p:"18g",g:"68g",l:"12g"}}],
+  [{name:"Quinoa overnight porridge",emoji:"🌾",kcal:340,ingredients:"45g flocons avoine · 45g quinoa cuit · lait végétal · framboises · sirop érable · cannelle · cardamome — topping: framboises · purée cacahuète",macros:{p:"14g",g:"52g",l:"6g"}},
+   {name:"Fajitas poulet",emoji:"🌮",kcal:510,ingredients:"Poulet épicé (150g) · tortillas complètes (2) · poivrons · oignon · guacamole · crème allégée · coriandre · citron vert",macros:{p:"38g",g:"48g",l:"14g"}},
+   {name:"Pâtes bolognaise",emoji:"🍝",kcal:500,ingredients:"Pâtes complètes (90g) · bœuf haché 5% (120g) · tomates concassées · sauce tomate · oignon · ail · carotte · herbes",macros:{p:"32g",g:"60g",l:"10g"}}],
+  [{name:"Nice cream caramel-banane",emoji:"🍌",kcal:360,ingredients:"2 bananes congelées · 3 dates medjool · 25g protéine caramel/vanille · 50ml lait végétal · cannelle — topping: banane · purée cacahuète · noix coco",macros:{p:"24g",g:"56g",l:"6g"}},
+   {name:"Gnocchis tomate mozza",emoji:"🍅",kcal:520,ingredients:"Gnocchis (250g) · sauce tomate maison (200g) · mozzarella di bufala (80g) · basilic · ail · huile d'olive",macros:{p:"20g",g:"62g",l:"18g"}},
+   {name:"Poulet pané + pommes de terre grenailles",emoji:"🍗",kcal:490,ingredients:"Escalope poulet panée maison panko (150g) · grenailles rôties (200g) · salade · sauce tartare légère",macros:{p:"40g",g:"52g",l:"12g"}}],
+  [{name:"Bircher muesli framboises",emoji:"🫙",kcal:320,ingredients:"3 c.s flocons avoine · 3 c.s graines courge · 2 c.s chia · 1 date · cannelle · cardamome · 250ml lait soja — topping: framboises · purée amande",macros:{p:"14g",g:"42g",l:"10g"}},
+   {name:"Stir fry de tofu sésame",emoji:"🥢",kcal:470,ingredients:"Tofu ferme (200g) · asperges · carottes en lamelles · épinards · tamari · gingembre · ail · sésame · riz basmati (70g cru)",macros:{p:"26g",g:"50g",l:"10g"}},
+   {name:"Ramen au porc",emoji:"🍜",kcal:520,ingredients:"Filet porc (130g) · bouillon dashi/miso · nouilles ramen (80g) · œuf mollet · shiitake (60g) · épinards · oignon nouveau · sauce soja",macros:{p:"38g",g:"56g",l:"10g"}}],
+  [{name:"Porridge protéiné fruits rouges",emoji:"🥣",kcal:360,ingredients:"50g flocons avoine · chia · lait végétal · protéine végétale · fruits rouges · purée amande",macros:{p:"25g",g:"46g",l:"7g"}},
+   {name:"Poulet yakitori + riz + concombre",emoji:"🍡",kcal:480,ingredients:"Cuisse poulet (180g) marinade yakitori (soja, mirin, sucre) · riz japonais (130g cuit) · salade concombre vinaigré sésame",macros:{p:"40g",g:"52g",l:"8g"}},
+   {name:"Gratin pâtes jambon champignons",emoji:"🧀",kcal:530,ingredients:"Pâtes (90g) · jambon blanc (80g) · champignons (150g) · béchamel légère · gruyère (30g) · muscade",macros:{p:"34g",g:"56g",l:"16g"}}],
+  [{name:"Pain perdu à la pomme",emoji:"🍞",kcal:380,ingredients:"3-4 tranches pain rustique · lait amande · chia mixées · cannelle · muscade · vanille — topping: pomme poêlée · sirop érable · noix pécan",macros:{p:"14g",g:"58g",l:"10g"}},
+   {name:"Pâtes ricotta épinards",emoji:"🌿",kcal:510,ingredients:"Pâtes complètes (90g) · ricotta (100g) · épinards frais (150g) · ail · parmesan (20g) · muscade · zeste citron",macros:{p:"26g",g:"58g",l:"16g"}},
+   {name:"Chili con carne",emoji:"🌶️",kcal:490,ingredients:"Bœuf haché 5% (130g) · haricots rouges (150g) · tomates concassées · oignon rouge · ail · cumin · paprika · piment · riz (60g cru)",macros:{p:"36g",g:"52g",l:"10g"}}],
+  [{name:"Smoothie framboise-gingembre + tartines",emoji:"🍓",kcal:290,ingredients:"1 banane · 100g framboises · 1 c.c gingembre · menthe · lait amande · eau + 2 tartines complètes + purée amande",macros:{p:"10g",g:"52g",l:"6g"}},
+   {name:"Burger maison",emoji:"🍔",kcal:560,ingredients:"Steak bœuf 5% (130g) · pain complet · salade · tomate · oignon · sauce yaourt-moutarde · cheddar allégé · frites four (150g)",macros:{p:"38g",g:"58g",l:"16g"}},
+   {name:"Poulet curry + riz",emoji:"🍛",kcal:490,ingredients:"Blanc poulet (150g) · lait coco light (150ml) · curry · gingembre · ail · oignon · tomates (100g) · riz basmati (70g cru) · coriandre",macros:{p:"38g",g:"52g",l:"12g"}}],
+  [{name:"Pumpkin pancakes",emoji:"🎃",kcal:400,ingredients:"Flocons avoine mixés (130g) · purée courge (60g) · lait amande (400ml) · vinaigre cidre · sucre coco · muscade — topping: banane · sirop érable",macros:{p:"14g",g:"60g",l:"12g"}},
+   {name:"Conchigioni épinards ricotta",emoji:"🐚",kcal:520,ingredients:"Conchigioni (12 coquilles) · ricotta (150g) · épinards (100g) · œuf (1) · parmesan (25g) · sauce tomate (200g) · mozzarella (50g)",macros:{p:"28g",g:"52g",l:"20g"}},
+   {name:"Fish & chips maison",emoji:"🐠",kcal:510,ingredients:"Cabillaud (160g) pané (farine complète, bière légère) · frites four (200g) · petits pois (100g) · sauce tartare maison",macros:{p:"36g",g:"58g",l:"12g"}}],
+  [{name:"Overnight porridge cacao-banane",emoji:"🍫",kcal:370,ingredients:"50g flocons avoine · chia · ½ banane · lait végétal · cacao · protéine choco — topping: banane · purée cacahuète",macros:{p:"24g",g:"48g",l:"8g"}},
+   {name:"Raviolis beurre sauge",emoji:"🫶",kcal:480,ingredients:"Raviolis ricotta épinards (250g) · beurre (10g) · sauge fraîche · parmesan (25g) · pignons (15g)",macros:{p:"20g",g:"58g",l:"16g"}},
+   {name:"Poulet grillé ail & soja + légumes + riz",emoji:"🍗",kcal:460,ingredients:"Blanc poulet (160g) mariné (soja, ail, gingembre, citron vert, miel) · riz complet (70g cru) · brocolis + carottes sautés · sésame",macros:{p:"42g",g:"46g",l:"8g"}}],
+  [{name:"Cinnamon bowl micro-onde",emoji:"🍮",kcal:350,ingredients:"80g farine grand épeautre · 50g poudre amande · 15g sucre coco · 120g purée de pomme · levure · cannelle · vanille",macros:{p:"12g",g:"46g",l:"12g"}},
+   {name:"Galettes sarrasin jambon œuf",emoji:"🫓",kcal:430,ingredients:"2 galettes sarrasin · jambon blanc (60g) · œuf (1) · gruyère (30g) · salade verte · vinaigrette légère",macros:{p:"28g",g:"36g",l:"16g"}},
+   {name:"Saucisse purée",emoji:"🥔",kcal:510,ingredients:"Saucisses volaille (2×80g) · purée maison (300g pomme de terre, beurre 10g, lait) · moutarde · haricots verts (120g)",macros:{p:"30g",g:"52g",l:"18g"}}],
+  [{name:"Porridge protéiné fruits rouges",emoji:"🥣",kcal:360,ingredients:"50g flocons avoine · chia · lait végétal · protéine · fruits rouges · purée amande",macros:{p:"25g",g:"46g",l:"7g"}},
+   {name:"Poulet coréen + riz",emoji:"🌶️",kcal:510,ingredients:"Cuisse poulet (180g) marinée (gochujang, soja, ail, gingembre, miel, sésame) · riz japonais (130g cuit) · chou sauté · sésame · oignon nouveau",macros:{p:"38g",g:"54g",l:"12g"}},
+   {name:"Pâtes poulet brocolis crème",emoji:"🥦",kcal:520,ingredients:"Pâtes complètes (90g) · blanc poulet (130g) · brocolis (150g) · crème légère (80ml) · ail · parmesan (20g) · citron",macros:{p:"40g",g:"52g",l:"14g"}}],
+  [{name:"Acaï Bowl protéiné",emoji:"🍇",kcal:380,ingredients:"Bananes congelées · fruits rouges · acaï · protéine végétale · lait végétal — topping: banane · purée amande · chanvre",macros:{p:"26g",g:"52g",l:"8g"}},
+   {name:"Croque-monsieur + salade",emoji:"🥪",kcal:480,ingredients:"2 tranches pain mie complet · jambon blanc (60g) · béchamel légère · gruyère (40g) · salade verte · vinaigrette légère",macros:{p:"28g",g:"40g",l:"20g"}},
+   {name:"Dhal lentilles corail",emoji:"🍲",kcal:450,ingredients:"100g lentilles corail · 2 carottes · ½ boîte lait coco · bouillon légumes · garam masala · curcuma · gingembre · oignon · ail · riz (70g cru)",macros:{p:"22g",g:"66g",l:"8g"}}],
+  [{name:"Pancakes protéinés sauce choco",emoji:"🥞",kcal:390,ingredients:"Farine épeautre+sarrasin · protéine végétale · lait végétal · ½ banane · vinaigre cidre — sauce: cacao · sirop érable",macros:{p:"26g",g:"52g",l:"8g"}},
+   {name:"Bowl saumon (riz vinaigré, avocat, concombre)",emoji:"🍣",kcal:520,ingredients:"Saumon frais (140g) · riz vinaigré (150g) · ½ avocat · concombre · sésame · soja · gingembre",macros:{p:"36g",g:"55g",l:"14g"}},
+   {name:"BBQ poulet + légumes grillés",emoji:"🔥",kcal:470,ingredients:"Cuisses poulet marinées BBQ (200g) · courgettes grillées · poivrons · maïs · patate douce rôtie (150g)",macros:{p:"38g",g:"48g",l:"12g"}}],
+  [{name:"Bircher muesli framboises",emoji:"🫙",kcal:320,ingredients:"Flocons avoine · graines courge · chia · date · cannelle · cardamome · lait soja — topping: framboises · purée amande",macros:{p:"14g",g:"42g",l:"10g"}},
+   {name:"Cake jambon fromage",emoji:"🍰",kcal:440,ingredients:"Farine (100g) · 3 œufs · lait (100ml) · huile olive (40ml) · levure · jambon (80g) · gruyère (60g) · olives (30g) · salade verte",macros:{p:"28g",g:"38g",l:"20g"}},
+   {name:"Poulet yakitori + riz + concombre",emoji:"🍡",kcal:480,ingredients:"Brochettes cuisse poulet (180g) sauce yakitori · riz japonais (130g cuit) · salade concombre vinaigré sésame",macros:{p:"40g",g:"52g",l:"8g"}}],
+  [{name:"Smoothie framboise-gingembre + tartines",emoji:"🍓",kcal:290,ingredients:"1 banane · framboises · gingembre · menthe · lait amande · eau + 2 tartines complètes + purée amande",macros:{p:"10g",g:"52g",l:"6g"}},
+   {name:"Falafels & houmous",emoji:"🧆",kcal:490,ingredients:"Falafels maison (150g pois chiches, maïzena, sriracha, coriandre, cumin) · houmous (pois chiches, tahin, ail, paprika) · crudités",macros:{p:"26g",g:"52g",l:"16g"}},
+   {name:"Poisson pané + purée",emoji:"🐡",kcal:470,ingredients:"Cabillaud pané maison (160g) · purée pomme de terre-céleri (250g) · haricots verts (120g) · sauce tartare légère",macros:{p:"36g",g:"48g",l:"12g"}}],
+  [{name:"Quinoa overnight porridge",emoji:"🌾",kcal:340,ingredients:"Flocons avoine · quinoa cuit · lait végétal · framboises · sirop érable · cannelle — topping: framboises · purée cacahuète",macros:{p:"14g",g:"52g",l:"6g"}},
+   {name:"Salade César poulet",emoji:"🥗",kcal:490,ingredients:"Poulet grillé (150g) · romaine · croûtons · parmesan · sauce césar légère · tomates cerises",macros:{p:"42g",g:"28g",l:"18g"}},
+   {name:"Nouilles sautées bœuf & légumes",emoji:"🥩",kcal:500,ingredients:"Bœuf à sauter (130g) · nouilles (80g) · poivrons · oignon · germes soja · sauce soja · sésame · gingembre",macros:{p:"36g",g:"54g",l:"10g"}}],
+  [{name:"Pain perdu à la pomme",emoji:"🍞",kcal:380,ingredients:"3-4 tranches pain rustique · lait amande · chia mixées · cannelle · vanille — topping: pomme poêlée · sirop érable · noix pécan",macros:{p:"14g",g:"58g",l:"10g"}},
+   {name:"Mac n' cheese léger",emoji:"🧀",kcal:500,ingredients:"Macaroni (90g) · levure nutritionnelle · lait soja · fécule maïs · citron · ail · paprika · curcuma · purée sésame",macros:{p:"22g",g:"70g",l:"10g"}},
+   {name:"Saumon brocolis",emoji:"🥦",kcal:450,ingredients:"Pavé saumon (160g) · brocolis vapeur (200g) · riz basmati (70g) · citron · aneth · huile d'olive",macros:{p:"40g",g:"42g",l:"14g"}}],
+  [{name:"Porridge protéiné fruits rouges",emoji:"🥣",kcal:360,ingredients:"50g flocons avoine · chia · lait végétal · protéine · fruits rouges · purée amande",macros:{p:"25g",g:"46g",l:"7g"}},
+   {name:"Chili sin carne",emoji:"🌶️",kcal:480,ingredients:"PST (80g) · haricots rouges (200g) · haricots noirs (125g) · tomates · sauce tomate · oignon rouge · ail · épices · riz (70g)",macros:{p:"28g",g:"72g",l:"4g"}},
+   {name:"Poulet pané + grenailles",emoji:"🍗",kcal:490,ingredients:"Escalope poulet panée (150g) · grenailles rôties (200g) · salade · sauce tartare",macros:{p:"40g",g:"52g",l:"12g"}}],
+  [{name:"Acaï Bowl protéiné",emoji:"🍇",kcal:380,ingredients:"Bananes congelées · fruits rouges · acaï · protéine végétale · lait végétal — topping: banane · purée amande · chanvre",macros:{p:"26g",g:"52g",l:"8g"}},
+   {name:"Fajitas poulet",emoji:"🌮",kcal:510,ingredients:"Poulet épicé (150g) · tortillas complètes (2) · poivrons · oignon · guacamole · crème allégée · coriandre",macros:{p:"38g",g:"48g",l:"14g"}},
+   {name:"Risotto champignons",emoji:"🫘",kcal:510,ingredients:"Riz arborio (90g) · champignons variés (200g) · bouillon légumes · oignon · ail · parmesan · thym · vin blanc",macros:{p:"18g",g:"68g",l:"12g"}}],
+  [{name:"Overnight porridge cacao-banane",emoji:"🍫",kcal:370,ingredients:"50g flocons avoine · chia · ½ banane · lait végétal · cacao · protéine choco — topping: banane · purée cacahuète",macros:{p:"24g",g:"48g",l:"8g"}},
+   {name:"Salade œufs mollets",emoji:"🥚",kcal:440,ingredients:"2 œufs mollets · mâche · lardons grillés (40g) · tomates cerises · croûtons · vinaigrette moutarde-miel",macros:{p:"26g",g:"24g",l:"22g"}},
+   {name:"Pâtes ricotta épinards",emoji:"🌿",kcal:510,ingredients:"Pâtes complètes (90g) · ricotta (100g) · épinards frais (150g) · ail · parmesan · muscade · citron",macros:{p:"26g",g:"58g",l:"16g"}}],
+  [{name:"Bircher muesli framboises",emoji:"🫙",kcal:320,ingredients:"Flocons avoine · graines courge · chia · date · cannelle · lait soja — topping: framboises · purée amande",macros:{p:"14g",g:"42g",l:"10g"}},
+   {name:"Gratin pâtes jambon champignons",emoji:"🧀",kcal:530,ingredients:"Pâtes (90g) · jambon (80g) · champignons (150g) · béchamel légère · gruyère (30g)",macros:{p:"34g",g:"56g",l:"16g"}},
+   {name:"Ramen au porc",emoji:"🍜",kcal:520,ingredients:"Filet porc (130g) · bouillon dashi/miso · nouilles ramen (80g) · œuf mollet · shiitake · épinards · oignon nouveau · soja",macros:{p:"38g",g:"56g",l:"10g"}}],
+  [{name:"Pancakes protéinés sauce choco",emoji:"🥞",kcal:390,ingredients:"Farine épeautre+sarrasin · protéine végétale · lait végétal · ½ banane · vinaigre cidre — sauce choco: cacao · sirop érable",macros:{p:"26g",g:"52g",l:"8g"}},
+   {name:"Poulet coréen + riz",emoji:"🌶️",kcal:510,ingredients:"Cuisse poulet (180g) marinée gochujang-soja-ail · riz japonais (130g) · chou sauté · sésame · oignon nouveau",macros:{p:"38g",g:"54g",l:"12g"}},
+   {name:"Poulet rôti + carottes",emoji:"🍗",kcal:440,ingredients:"Cuisse poulet (200g) · carottes rôties (200g) · grenailles (150g) · ail · herbes · huile d'olive",macros:{p:"38g",g:"40g",l:"12g"}}],
+  [{name:"Nice cream caramel-banane",emoji:"🍌",kcal:360,ingredients:"2 bananes congelées · 3 dates medjool · 25g protéine caramel · lait végétal · cannelle — topping: banane · purée cacahuète · noix coco",macros:{p:"24g",g:"56g",l:"6g"}},
+   {name:"Bowl saumon (riz vinaigré, avocat, concombre)",emoji:"🍣",kcal:520,ingredients:"Saumon frais (140g) · riz vinaigré (150g) · ½ avocat · concombre · sésame · soja · gingembre",macros:{p:"36g",g:"55g",l:"14g"}},
+   {name:"Quiche poireaux lardons",emoji:"🥧",kcal:480,ingredients:"Pâte brisée (60g) · poireaux (150g) · lardons (50g) · 2 œufs · crème légère (80ml) · gruyère (25g)",macros:{p:"26g",g:"36g",l:"24g"}}],
+];
+function getMeal(idx){return{breakfast:M[idx%28][0],lunch:M[idx%28][1],dinner:M[idx%28][2]};}
+
+// ── SCHEDULE ──────────────────────────────────────
+const dayPatterns={
+  1:['booty1_p1','upper1_p1','rest','booty2_p1','upper2_p1','rest','rest'],
+  2:['booty1_p2','upper1_p2','rest','booty2_p2','upper2_p2','rest','rest'],
+  3:['booty1_p3','upper1_p3','rest','booty2_p3','upper2_p3','rest','rest'],
+};
+const weekNames=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+let currentPhase=1,selectedDay=null;
+
+function getSchedule(phase){
+  const p=dayPatterns[phase],days=[];
+  for(let w=0;w<4;w++)for(let d=0;d<7;d++)days.push({dayNum:w*7+d+1,weekNum:w+1,dayOfWeek:d,workoutKey:p[d],isRest:p[d]==='rest'});
+  return days;
+}
+function getDayProgress(phase,dayNum,workout){
+  if(!workout)return{done:0,total:0};
+  const exs=workout.exercises.filter(e=>!e.type);
+  return{done:exs.filter((_,i)=>checkedExercises[getExKey(phase,dayNum,i)]).length,total:exs.length};
+}
+function switchPhase(phase){
+  currentPhase=phase;selectedDay=null;
+  document.querySelectorAll('.phase-btn').forEach((b,i)=>b.classList.toggle('active',i+1===phase));
+  renderCalendar();renderPlaceholder();
+}
+function renderCalendar(){
+  const s=document.getElementById('calendarSection');
+  const days=getSchedule(currentPhase);
+  const names={1:'Phase 1 — Fondations (4 semaines)',2:'Phase 2 — Progression (4 semaines)',3:'Phase 3 — Intensité (4 semaines)'};
+  const descs={1:'Prise en main des mouvements, établir les bases',2:'Montée en charge progressive, barre libre',3:'Intensité maximale, charges lourdes'};
+  let h=`<div class="calendar-header"><h2>${names[currentPhase]}</h2><p>${descs[currentPhase]}</p></div>`;
+  for(let w=0;w<4;w++){
+    h+=`<div class="week-label">Semaine ${w+1}</div><div class="week-grid">`;
+    for(let d=0;d<7;d++){
+      const day=days[w*7+d];
+      const workout=day.isRest?null:workouts[day.workoutKey];
+      const isActive=selectedDay&&selectedDay.dayNum===day.dayNum&&selectedDay.phase===currentPhase;
+      const prog=getDayProgress(currentPhase,day.dayNum,workout);
+      const allDone=!day.isRest&&prog.total>0&&prog.done===prog.total;
+      h+=`<div class="day-card ${day.isRest?'rest':''} ${isActive?'active':''}" onclick="selectDay(${day.dayNum})">
+        ${allDone?'<div class="done-badge">✓</div>':''}
+        <div class="day-name">${weekNames[d]}</div>
+        <div class="day-num">J${day.dayNum}</div>
+        <div class="day-type">${day.isRest?'Repos':workout.name}</div>
+      </div>`;
+    }
+    h+=`</div>`;
+  }
+  s.innerHTML=h;
+}
+function renderPlaceholder(){document.getElementById('detailPanel').innerHTML=`<div class="panel-placeholder"><div class="big-icon">🌿</div><p>Sélectionne un jour dans le calendrier pour voir ta séance et tes repas.</p></div>`;}
+function selectDay(dayNum){
+  const day=getSchedule(currentPhase).find(d=>d.dayNum===dayNum);
+  selectedDay={...day,phase:currentPhase};
+  renderCalendar();renderDayDetail(day);
+  if(window.innerWidth<=900)document.getElementById('detailPanel').scrollIntoView({behavior:'smooth'});
+}
+function buildExHTML(day,workout,phase){
+  let exIdx=0,h='';
+  workout.exercises.forEach(ex=>{
+    if(ex.type==='biset'){h+=`<div class="biset-label">⟨ BISET ⟩</div>`;}
+    else{
+      const idx=exIdx++;
+      const done=!!checkedExercises[getExKey(phase,day.dayNum,idx)];
+      h+=`<div class="exercise-row ${done?'done':''}" onclick="toggleEx(${phase},${day.dayNum},${idx})">
+        <div class="ex-check ${done?'checked':''}"></div>
+        <div>
+          <div class="exercise-name">${ex.name}</div>
+          ${ex.detail?`<div class="exercise-detail">${ex.detail}</div>`:''}
+          ${ex.note?`<div class="ex-note">💡 ${ex.note}</div>`:''}
+          ${ex.tempo?`<div class="exercise-detail">⏱ ${ex.tempo}</div>`:''}
+        </div>
+        ${ex.sets?`<span class="ex-badge">${ex.sets}×</span>`:''}
+        ${ex.reps?`<span class="ex-badge sage">${ex.reps}</span>`:''}
+      </div>`;
+    }
+  });
+  return h;
+}
+function toggleEx(phase,dayNum,idx){
+  const key=getExKey(phase,dayNum,idx);
+  checkedExercises[key]=!checkedExercises[key];
+  saveData('bde_checked',checkedExercises);
+  refreshWorkout(phase,dayNum);
+  renderCalendar();
+}
+function toggleAllEx(phase,dayNum){
+  const day=getSchedule(phase).find(d=>d.dayNum===dayNum);
+  const workout=workouts[day.workoutKey];
+  const exs=workout.exercises.filter(e=>!e.type);
+  const allDone=exs.every((_,i)=>checkedExercises[getExKey(phase,dayNum,i)]);
+  exs.forEach((_,i)=>{checkedExercises[getExKey(phase,dayNum,i)]=!allDone;});
+  saveData('bde_checked',checkedExercises);
+  refreshWorkout(phase,dayNum);
+  renderCalendar();
+}
+function refreshWorkout(phase,dayNum){
+  const cont=document.getElementById('workout-exercises');
+  const fill=document.getElementById('ex-fill');
+  const label=document.getElementById('ex-label');
+  const btn=document.getElementById('ca-btn');
+  if(!cont)return;
+  const day=getSchedule(phase).find(d=>d.dayNum===dayNum);
+  const workout=workouts[day.workoutKey];
+  const prog=getDayProgress(phase,dayNum,workout);
+  cont.innerHTML=buildExHTML(day,workout,phase);
+  if(fill)fill.style.width=prog.total>0?`${(prog.done/prog.total)*100}%`:'0%';
+  if(label)label.textContent=`${prog.done}/${prog.total} exercices complétés`;
+  if(btn)btn.textContent=prog.done===prog.total&&prog.total>0?'↺ Tout décocher':'✓ Tout cocher';
+}
+function renderDayDetail(day){
+  const panel=document.getElementById('detailPanel');
+  const meal=getMeal(day.dayNum-1);
+  const workout=day.isRest?null:workouts[day.workoutKey];
+  const dayLabels={booty1_p1:'Booty Day 1',upper1_p1:'Upper Body 1',booty2_p1:'Booty Day 2',upper2_p1:'Upper Body 2',
+    booty1_p2:'Booty Day 1',upper1_p2:'Upper Body 1',booty2_p2:'Booty Day 2',upper2_p2:'Upper Body 2',
+    booty1_p3:'Booty Day 1',upper1_p3:'Upper Body 1',booty2_p3:'Booty Day 2',upper2_p3:'Upper Body 2'};
+  const tK=meal.breakfast.kcal+meal.lunch.kcal+meal.dinner.kcal;
+  const tP=parseInt(meal.breakfast.macros.p)+parseInt(meal.lunch.macros.p)+parseInt(meal.dinner.macros.p);
+  const tG=parseInt(meal.breakfast.macros.g)+parseInt(meal.lunch.macros.g)+parseInt(meal.dinner.macros.g);
+  const tL=parseInt(meal.breakfast.macros.l)+parseInt(meal.lunch.macros.l)+parseInt(meal.dinner.macros.l);
+  const prog=workout?getDayProgress(currentPhase,day.dayNum,workout):{done:0,total:0};
+  const pct=prog.total>0?Math.round(prog.done/prog.total*100):0;
+  const allDone=prog.total>0&&prog.done===prog.total;
+
+  let wInner=day.isRest
+    ?`<div class="rest-day-content"><div class="rest-icon">🧘</div><strong>Jour de récupération</strong><br>Marche active (30–45 min) ou stretching/yoga léger.<br><br><em>La récupération c'est là que le muscle se construit ✨</em></div>`
+    :`<div style="display:flex;align-items:center;gap:7px;margin-bottom:7px">
+        <button class="complete-all-btn" id="ca-btn" onclick="toggleAllEx(${currentPhase},${day.dayNum})">${allDone?'↺ Tout décocher':'✓ Tout cocher'}</button>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-label" id="ex-label">${prog.done}/${prog.total} exercices complétés</div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="ex-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div style="margin-top:9px" id="workout-exercises">${buildExHTML(day,workout,currentPhase)}</div>`;
+
+  function mBlock(m,label,id){return`<div class="meal-block">
+    <div class="meal-header" onclick="document.getElementById('${id}').classList.toggle('open')">
+      <div class="meal-name-row"><span class="meal-emoji">${m.emoji}</span><div class="meal-title">${label} — ${m.name}</div></div>
+      <span class="meal-kcal">${m.kcal} kcal</span>
+    </div>
+    <div class="meal-detail-content" id="${id}">
+      <div class="ingredients-list">📝 ${m.ingredients}</div>
+      <div class="macro-row">
+        <span class="macro-pill macro-p">🥩 Prot: ${m.macros.p}</span>
+        <span class="macro-pill macro-g">🌾 Gluc: ${m.macros.g}</span>
+        <span class="macro-pill macro-l">🥑 Lip: ${m.macros.l}</span>
+        <span class="macro-pill macro-k">🔥 ${m.kcal} kcal</span>
+      </div>
+    </div>
+  </div>`;}
+
+  panel.innerHTML=`<div class="day-detail fade-in">
+    <div class="day-detail-header">
+      <div class="day-label">Jour ${day.dayNum} — Semaine ${day.weekNum} <span class="phase-tag p${currentPhase}">Phase ${currentPhase}</span></div>
+      <h3>${day.isRest?'Repos & Récupération':dayLabels[day.workoutKey]}</h3>
+      <div class="calorie-bar">Apports <span class="calorie-pill">🔥 ${tK} kcal</span><span class="calorie-pill">🥩 ${tP}g prot.</span></div>
+    </div>
+    <div class="section-block">
+      <div class="section-toggle ${day.isRest?'':'workout-toggle'}" onclick="toggleSec('w-c','aw')">
+        <div class="toggle-left">
+          <div class="toggle-icon ${day.isRest?'':'workout-icon'}">${day.isRest?'🧘':'🏋️'}</div>
+          <div>
+            <div class="toggle-title">${day.isRest?'Repos actif':'Séance — '+workout.name}</div>
+            <div class="toggle-sub">${day.isRest?'Récupération & mobilité':prog.total+' exercices · cliquer pour cocher'}</div>
+          </div>
+        </div>
+        <span class="toggle-arrow open" id="aw">▼</span>
+      </div>
+      <div id="w-c" class="section-content open">${wInner}</div>
+    </div>
+    <div class="section-block">
+      <div class="section-toggle meal-toggle" onclick="toggleSec('m-c','am')">
+        <div class="toggle-left">
+          <div class="toggle-icon meal-icon">🌿</div>
+          <div><div class="toggle-title">Meal Plan du jour</div><div class="toggle-sub">${tK} kcal · P:${tP}g G:${tG}g L:${tL}g</div></div>
+        </div>
+        <span class="toggle-arrow open" id="am">▼</span>
+      </div>
+      <div id="m-c" class="section-content open">
+        ${mBlock(meal.breakfast,'Petit-déjeuner','mb')}
+        ${mBlock(meal.lunch,'Déjeuner','ml')}
+        ${mBlock(meal.dinner,'Dîner','md')}
+        <div class="daily-totals">
+          <div class="total-item"><div class="total-val">${tK}</div><div class="total-label">kcal</div></div>
+          <div class="total-item"><div class="total-val">${tP}g</div><div class="total-label">Protéines</div></div>
+          <div class="total-item"><div class="total-val">${tG}g</div><div class="total-label">Glucides</div></div>
+          <div class="total-item"><div class="total-val">${tL}g</div><div class="total-label">Lipides</div></div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function toggleSec(cId,aId){
+  const c=document.getElementById(cId),a=document.getElementById(aId);
+  if(!c)return;
+  c.classList.toggle('open');if(a)a.classList.toggle('open');
+}
+renderCalendar();
+</script>
+</body>
+</html>
